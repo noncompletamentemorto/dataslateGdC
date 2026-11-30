@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Data-Slate XIX">
+<title>COGNITORE XIX LEGIONE // GUARDIA DEL CORVO</title>
+<style>
+  :root {
+    --bg-main: #070908;
+    --bg-panel: #0d120f;
+    --bg-card: #111814;
+    --border-dim: #1f3327;
+    --border-bright: #39ff14;
+    --text-primary: #39ff14;
+    --text-phosphor: #39ff14;
+    --text-muted: #24a80d;
+    --accent-raven: #39ff14;
+    --accent-warn: #ffb000;
+    --accent-danger: #ff3333;
+    --font-mono: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.45;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  /* Effetto scanlines CRT leggero */
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Header Cognitore */
+  header {
+    background: linear-gradient(180deg, #101713 0%, #070908 100%);
+    border-bottom: 2px solid var(--border-bright);
+    padding: 10px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(57, 255, 20, 0.12);
+  }
+
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .raven-emblem {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--accent-raven);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--accent-raven);
+    background: #141816;
+    clip-path: polygon(15% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0% 85%, 0% 15%);
+    font-size: 13px;
+  }
+
+  .hdr-title {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--accent-raven);
+    text-transform: uppercase;
+  }
+
+  .hdr-sub {
+    font-size: 10px;
+    color: var(--text-phosphor);
+    letter-spacing: 0.5px;
+  }
+
+  .hdr-right {
+    text-align: right;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--text-phosphor);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--text-phosphor);
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* Sezioni principali */
+  .view {
+    display: none;
+    padding: 12px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .view.active {
+    display: block;
+  }
+
+  .section-banner {
+    border: 1px solid var(--border-dim);
+    border-left: 4px solid var(--text-phosphor);
+    background: var(--bg-panel);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-banner h2 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-phosphor);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Input e controlli */
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: #050706;
+    border: 1px solid var(--border-dim);
+    color: var(--text-phosphor);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 10px;
+    outline: none;
+    border-radius: 0;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--text-phosphor);
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.2);
+  }
+
+  /* Chip filtri */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .chip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .chip.active {
+    border-color: var(--text-phosphor);
+    color: var(--bg-main);
+    background: var(--text-phosphor);
+    font-weight: bold;
+  }
+
+  /* Schede / Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-weight: bold;
+    color: var(--accent-raven);
+    font-size: 14px;
+  }
+
+  .card-cat {
+    font-size: 10px;
+    color: var(--text-phosphor);
+    text-transform: uppercase;
+    border: 1px solid var(--border-dim);
+    padding: 1px 5px;
+    background: #080c09;
+    white-space: nowrap;
+  }
+
+  .card-body {
+    font-size: 13px;
+    color: #39ff14;
+    white-space: pre-line;
+  }
+
+  /* Badge Stato */
+  .badge {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 6px;
+    text-transform: uppercase;
+    border: 1px solid;
+    cursor: pointer;
+    user-select: none;
+  }
+  .st-OPERATIVO, .st-VIVO { color: #39ff14; border-color: #39ff14; background: rgba(57,255,20,0.08); }
+  .st-FERITO, .st-COMPROMESSO { color: #ffb000; border-color: #ffb000; background: rgba(255,176,0,0.1); }
+  .st-KIA, .st-DECEDUTO { color: #ff3333; border-color: #ff3333; background: rgba(255,51,51,0.12); }
+  .st-SCONOSCIUTO { color: #24a80d; border-color: #4a5e50; background: rgba(143,163,149,0.08); }
+
+  /* Pulsanti azione */
+  .btn {
+    background: #0d1711;
+    border: 1px solid var(--text-phosphor);
+    color: var(--text-phosphor);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  .btn:active {
+    background: var(--text-phosphor);
+    color: var(--bg-main);
+  }
+  .btn-warn {
+    border-color: var(--accent-warn);
+    color: var(--accent-warn);
+  }
+  .btn-danger {
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+  }
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  /* Form aggiunta / modifica */
+  .modal-box {
+    background: #0a0f0c;
+    border: 1px solid var(--text-phosphor);
+    padding: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .modal-box.open { display: block; }
+
+  /* Note Log */
+  .note-item {
+    border-left: 3px solid var(--text-phosphor);
+    background: var(--bg-card);
+    padding: 10px;
+    margin-bottom: 8px;
+    border-top: 1px solid var(--border-dim);
+    border-right: 1px solid var(--border-dim);
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  /* Barra navigazione inferiore */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #080b09;
+    border-top: 2px solid var(--border-dim);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 200;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    border-right: 1px solid #15221a;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    padding: 10px 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .nav-btn:last-child { border-right: none; }
+  .nav-btn.active {
+    color: var(--text-phosphor);
+    background: #101c14;
+    box-shadow: inset 0 2px 0 var(--text-phosphor);
+    font-weight: bold;
+  }
+  .nav-icon { font-size: 15px; }
+
+  .highlight {
+    background: rgba(57, 255, 20, 0.25);
+    color: #39ff14;
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <div class="raven-emblem">XIX</div>
+    <div>
+      <div class="hdr-title">GUARDIA DEL CORVO</div>
+      <div class="hdr-sub">VII COMPAGNIA // SHADOWBLADE</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div><span class="status-dot"></span>COGNITORE ATTIVO</div>
+    <div id="imp-date">0.430.026.M43</div>
+  </div>
+</header>
+
+<!-- ==================== 1. ARCHIVIO REGOLE ==================== -->
+<section id="view-rules" class="view active">
+  <div class="section-banner">
+    <h2>// ARCHIVIO REGOLE 43K</h2>
+    <span style="font-size:11px;color:var(--text-muted)" id="rules-count"></span>
+  </div>
+
+  <input type="text" id="rule-search" placeholder="Cerca chiamata, abilità, costo PX, regola (es. Dilanante, Requiem, Coma)..." oninput="renderRules()">
+
+  <div class="filter-bar" id="rule-cats">
+    <div class="chip active" onclick="setRuleCat('TUTTE', this)">TUTTE</div>
+    <div class="chip" onclick="setRuleCat('Guardia del Corvo', this)">GUARDIA CORVO</div>
+    <div class="chip" onclick="setRuleCat('Servitori', this)">SERVITORI</div>
+    <div class="chip" onclick="setRuleCat('AdMech', this)">ADMECH</div>
+    <div class="chip" onclick="setRuleCat('Generico - Chiamate', this)">CHIAMATE</div>
+    <div class="chip" onclick="setRuleCat('Generico - Salute', this)">SALUTE/COMA</div>
+    <div class="chip" onclick="setRuleCat('Generico - Combattimento', this)">ARMI</div>
+  </div>
+
+  <div id="rules-list"></div>
+</section>
+
+<!-- ==================== 2. EFFETTIVI GUARDIA DEL CORVO ==================== -->
+<section id="view-corvi" class="view">
+  <div class="section-banner">
+    <h2>// EFFETTIVI VII COMPAGNIA</h2>
+    <button class="btn btn-sm" onclick="toggleBox('add-corvo-box')">+ AGGIUNGI</button>
+  </div>
+
+  <div id="add-corvo-box" class="modal-box">
+    <div style="color:var(--text-phosphor);font-size:12px;margin-bottom:6px;">REGISTRAZIONE NUOVO CONFRATELLO / SERVITORE</div>
+    <input type="text" id="nc-name" placeholder="Nome Personaggio">
+    <input type="text" id="nc-player" placeholder="Nome Giocatore (opzionale)">
+    <select id="nc-type">
+      <option value="Marine">Adeptus Astartes (Marine)</option>
+      <option value="Umano">Servitore del Capitolo (Umano)</option>
+    </select>
+    <input type="text" id="nc-role" placeholder="Ruolo / Specializzazione">
+    <input type="text" id="nc-notes" placeholder="Note tattiche...">
+    <div class="btn-row">
+      <button class="btn" onclick="addCorvo()">SALVA NEL ROSTER</button>
+      <button class="btn btn-danger" onclick="toggleBox('add-corvo-box')">ANNULLA</button>
+    </div>
+  </div>
+
+  <input type="text" id="corvi-search" placeholder="Filtra per nome, giocatore o ruolo..." oninput="renderCorvi()">
+
+  <div class="filter-bar">
+    <div class="chip active" onclick="setCorviFilter('TUTTI', this)">TUTTI (15)</div>
+    <div class="chip" onclick="setCorviFilter('Marine', this)">ASTARTES (7)</div>
+    <div class="chip" onclick="setCorviFilter('Umano', this)">SERVITORI (8)</div>
+    <div class="chip" onclick="setCorviFilter('FERITO', this)">FERITI / KIA</div>
+  </div>
+
+  <div style="font-size:10px;color:var(--text-muted);margin-bottom:8px;">* Tocca il badge di stato (OPERATIVO / FERITO / KIA) per aggiornarlo al volo.</div>
+  <div id="corvi-list"></div>
+</section>
+
+<!-- ==================== 3. INTELLIGENCE: CIURMA VORTENT ==================== -->
+<section id="view-vortent" class="view">
+  <div class="section-banner">
+    <h2>// DOSSIER: CIURMA VORTENT</h2>
+    <button class="btn btn-sm" onclick="toggleBox('add-vortent-box')">+ SOGGETTO</button>
+  </div>
+
+  <div id="add-vortent-box" class="modal-box">
+    <div style="color:var(--text-phosphor);font-size:12px;margin-bottom:6px;">NUOVO DOSSIER INTELLIGENCE</div>
+    <input type="text" id="nv-name" placeholder="Nome Soggetto">
+    <input type="text" id="nv-race" placeholder="Razza (Umano, Orco, Ratling...)">
+    <input type="text" id="nv-role" placeholder="Ruolo nella Ciurma">
+    <select id="nv-status">
+      <option value="VIVO">VIVO</option>
+      <option value="COMPROMESSO">COMPROMESSO / FERITO</option>
+      <option value="DECEDUTO">DECEDUTO</option>
+      <option value="SCONOSCIUTO">SCONOSCIUTO</option>
+    </select>
+    <textarea id="nv-info" rows="3" placeholder="Informazioni raccolte, legami, affiliazioni..."></textarea>
+    <div class="btn-row">
+      <button class="btn" onclick="addVortent()">ARCHIVIA DOSSIER</button>
+      <button class="btn btn-danger" onclick="toggleBox('add-vortent-box')">ANNULLA</button>
+    </div>
+  </div>
+
+  <input type="text" id="vortent-search" placeholder="Cerca membro Vortent, ruolo, razza o indizio (es. Bolkar, Orco, Pentacolo)..." oninput="renderVortent()">
+
+  <div class="filter-bar">
+    <div class="chip active" onclick="setVortentFilter('TUTTI', this)">TUTTI (32)</div>
+    <div class="chip" onclick="setVortentFilter('CON_INFO', this)">CON INFO NOTE</div>
+    <div class="chip" onclick="setVortentFilter('VIVO', this)">VIVI</div>
+    <div class="chip" onclick="setVortentFilter('DECEDUTO', this)">DECEDUTI / COMPROMESSI</div>
+  </div>
+
+  <div id="vortent-list"></div>
+</section>
+
+<!-- ==================== 4. LOG PERSONALI & BACKUP ==================== -->
+<section id="view-notes" class="view">
+  <div class="section-banner">
+    <h2>// LOG TATTICI & DIARIO</h2>
+    <button class="btn btn-sm btn-danger" onclick="purgeData()">EPURA DATI</button>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px;color:var(--text-phosphor);margin-bottom:6px;">NUOVA REGISTRAZIONE VOCALE / TESTUALE</div>
+    <input type="text" id="note-title" placeholder="Oggetto / Titolo (es. Interrogatorio, Coordinate, Ordini)">
+    <textarea id="note-body" rows="4" placeholder="Inserisci rapporto sul campo..."></textarea>
+    <div class="btn-row">
+      <button class="btn" onclick="addNote()">SALVA LOG</button>
+      <button class="btn btn-warn" onclick="exportAll()">COPIA BACKUP</button>
+    </div>
+  </div>
+
+  <div id="notes-list"></div>
+</section>
+
+<!-- ==================== NAVIGAZIONE INFERIORE ==================== -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('rules', this)">
+    <span class="nav-icon">[§]</span>
+    <span>Regole</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('corvi', this)">
+    <span class="nav-icon">[XIX]</span>
+    <span>Corvi</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('vortent', this)">
+    <span class="nav-icon">[INTEL]</span>
+    <span>Vortent</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('notes', this)">
+    <span class="nav-icon">[LOG]</span>
+    <span>Diario</span>
+  </button>
+</nav>
+
+<script>
+const DEFAULT_RULES = [{"cat": "Generico - Base", "title": "Segreteria e Scadenze", "tags": "mail iscrizioni modifiche 3 settimane fortune43k", "text": "Mail ufficiale: fortune43k@gmail.com. Iscrizioni, rapporti, resoconti, missive e modifiche al PG accettati fino a 3 settimane prima dell'evento. Missive tra PG: mettere la segreteria in copia con oggetto 'Missiva/Rapporto/Resoconto a PG/PNG - Da chi - A chi'."}, {"cat": "Generico - Cartellini", "title": "Tipologie di Cartellini e Limiti", "tags": "pg pp cd discipline medikit tecnokit ingombro", "text": "PG (rosso A8, fuori gioco, mostrare solo a Master/PNG). Potere Preghiera / Psionico / Disciplina (bianchi plastificati, rinnovati ogni giorno; max 6 Disciplina per Umani/Astartes). MediKit / TecnoKit (8 cariche base; ricarica completa in 5 min con 1 Componente Alchemico/Tecnico). Malattia (blu non plastificato, permane tra eventi). Oggetti: Base (verde, non rinnovabile), Specialistico (verde, rinnovabile entro scadenza), Capolavoro (verde, rinnovabile anche scaduto), Reliquia (giallo, immune a Oggetto Distrutto e Arma Danneggiata)."}, {"cat": "Generico - Cartellini", "title": "Ingombro e Trasporto Cartellini", "tags": "zaino limite 5 plastificati 10 cartacei fatica", "text": "Limite base (con zaino/borsa >= 5 litri): max 5 cartellini plastificati e 10 non plastificati (di cui max 1 'ingombrante'). Fino al doppio: stato FATICA! (no corsa, no combattimento). Oltre il doppio: vietato. Esclusi dal conteggio i cartellini legati fisicamente agli oggetti indossati."}, {"cat": "Generico - Combattimento", "title": "Categorie Armi da Fuoco e Cadenze", "tags": "nerf pistola fucile pompa pesanti assedio cadenza", "text": "Pistola (max 40 cm, max 12 colpi, 1 mano, -1 danno rispetto a fucile). Fucile (min 40 cm, max 18 colpi, 2 mani). Fucile a Pompa (2 mani, dardi multipli, cadenza lenta). Armi Pesanti (>18 colpi, 2 mani, 5 sec posizionamento). Armi da Assedio (60 sec posizionamento/smontaggio). Cadenze: Rapida (velocità voce), Lenta (3 sec), Molto Lenta (5 sec), Colpo Singolo (15 sec). Vietato mirare a testa/inguine e parare mischia con armi da fuoco."}, {"cat": "Generico - Combattimento", "title": "Categorie Armi da Mischia e Sicurezza", "tags": "spada pugnale martello lunghezza affondo rissa", "text": "Armi Corte (fino a 50 cm), Armi a Una Mano (51-110 cm), Armi a Due Mani (>111 cm). Vietato affondo (di punta), colpire testa/inguine, colpire con elsa o lanciare armi. Rissa: zero contatto fisico; danno = PF (+ PA se Power Armor; x2 PF se protesi bionica). Danno >= PF -> A TERRA!; > 2x PF -> A ZERO! STORDISCI! al tronco."}, {"cat": "Generico - Salute", "title": "Locazioni, PF, PA e Coma", "tags": "locazioni vitali testa tronco ferita armatura dissanguamento", "text": "Astartes/Orchi: Locazionali (testa, tronco [vitali], 2 braccia, 2 gambe). Umani/Aeldari: Alocazionali (tutto il corpo è vitale). Base: 2 PF per locazione. Danni scalano prima PA poi PF. A 0 PF locazione inutilizzabile; se vitale -> COMA (5 minuti di dissanguamento; primi 30 sec cosciente ma immobile/rantolante; se colpito di nuovo perde coscienza). Elmo su Flak/Pesante/Potenziata dà +1 PA."}, {"cat": "Generico - Salute", "title": "Stabilizzazione, Morte e Protesi Bioniche", "tags": "bende rianimazione sentenza disintegrazione mortal chirurgia", "text": "Stabilizzazione: bende (10cm x 1m, copertura 50% tronco) + chiamata INIZIO STABILIZZAZIONE! (ferma timer coma) -> STABILIZZATO! (azzera timer). Morte: fine 5 min coma (cadavere 10 min), MORTAL! (10 min), SENTENZA! (10 min, no rianimazione), DISINTEGRAZIONE! (scompare subito). RIANIMAZIONE! (30 sec, 1 carica medica) dà 30 min per estrazione o Chirurgia + impianto Protesi Bionica vitale (max 1 vitale per PG; se torna a Morto con protesi vitale -> morte definitiva). Protesi vitale in coma richiede RIPRISTINO!/RIPARAZIONE! prima di Cura/Guarigione."}, {"cat": "Generico - Salute", "title": "Tossicità Pozioni e Sostanze", "tags": "veleno resistenza overdose coma tremori", "text": "Soglia massima = 2x PF totali. Space Marines e Orchi riducono di 1 la tossicità di ogni pozione ingerita (minimo 1). Eccesso +2/+3: -1 min tempo coma. Eccesso +4/+5: tremori, poca lucidità, -2 min tempo coma. Eccesso +6: contattare Master."}, {"cat": "Generico - Regole Speciali", "title": "Granate, Scudi, Perquisire e Trasporto", "tags": "cilindro 5 secondi scudo distrutto fasce trasportare", "text": "Granate: cilindro gommapiuma senza anima rigida; dichiarazione entro 5 sec dal primo impatto a terra/ostacolo (altrimenti cilecca). Perquisire: 30 sec simulati per prendere cartellini (no fascette rigide). Trasporto: 1 umano trasporta 1 umano (2 mani); 1 Space Marine in Power Armor trasporta 1 umano con 1 mano (può combattere) o 1 altro Marine a 2 mani."}, {"cat": "Generico - Chiamate", "title": "Struttura Chiamate e Regola dello Svantaggio", "tags": "danno fuoco veleno sacro warp a zero", "text": "Ordine: Danno + Valore + Effetto Speciale. Regola dello Svantaggio: nel dubbio su cosa hai sentito, applichi l'effetto peggiore. Tipi danno: DANNO (generico), FUOCO, VELENO (immuni a Cura/Guarigione finché non si riceve RIMUOVI VELENO!), SACRO, WARP. A ZERO! azzera PA e PF della locazione (o distrugge scudo)."}, {"cat": "Generico - Chiamate", "title": "Elenco Chiamate: Effetti Principali", "tags": "dilaniante diretto disarmo shock terrore paralisi riflesso scudo", "text": "A TERRA! (seduto 5s, difendi/psionica, no attacco). CECITÀ! (5s guarda basso, no difesa). CHARME! (5 min amico). CONFUSIONE! (5s fermo, solo difesa). CONTROLLO! (marionetta, no cartellini). DILANIANTE! (azzera PL, immune a cure/stab finché non rimosso). DIRETTO! (colpisce sia PF che PA). DISARMO! (lascia cadere oggetti in mano, vale anche se parato in mischia). DOLORE! (5s urla, fermo, solo difesa). FATICA! (5 min no corsa/attacco/trasporto/cartellini). FURIA! (ignora danni < PF, attacca tutti, se fermo 10s o a fine scontro -> A ZERO! ovunque). PARALISI! (5s immobile). REPULSIONE! (arretra 2m). RIFLESSO! (rimanda chiamata, non riflettibile). SCUDO! (tocchi alleato e prendi al suo posto A ZERO! ovunque o Mortal/Disintegrazione). SHOCK! (sviene 5 min, svegliabile dopo 5s con scossa/danno). SINCERITÀ! (risposta onesta a 1 domanda; max 3/giorno). TERRORE! (5s blocco + 10s fuga)."}, {"cat": "Generico - Chiamate", "title": "Posture Gestuali e Riduzione Danni", "tags": "occultato dissimulato non in gioco visto beccato minimo 1", "text": "OCCULTATO! (braccio alzato palmo aperto, fermo vicino a copertura, invisibile; VISTO! lo rivela). DISSIMULATO! (braccia incrociate al petto, può camminare lento; BECCATO! lo rivela). NON IN GIOCO! (braccio alzato indice al cielo). Riduzione Danno: scende sempre fino a un MINIMO di 1 danno subito. Non si cumula con immunità a valori specifici di danno."}, {"cat": "Generico - Ritualistica", "title": "Rituali Fede, Psionici e Dio Macchina", "tags": "tarocchi carte maggiore minore 2 minuti 5 minuti", "text": "Rituali Maggiori: max 1 per tipo ad evento, richiede Master, mazzo Tarocchi, VIETATO usare Cartellini Disciplina durante il rito. Riti Dio Macchina: Minori (1 min preghiera, Seguace Omnissia, attiva Requiem/Power Armor), Maggiori (5 min preghiera + contatto fisico, Novizio Tecnoprete, Cogitator/impianti; fallimento causa danni gravi)."}, {"cat": "Guardia del Corvo - Lore & Regole", "title": "Restrizioni e Condotta Astartes (7a Compagnia)", "tags": "rituali mattina altezza 180 traditori limite 8", "text": "Membri della 7a Compagnia della Guardia del Corvo. Inizio: 2 PF per locazione e 10 PX. Obbligo partecipazione ai rituali del Dio-Macchina OGNI MATTINA per far funzionare Requiem e Power Armor. Altezza minima ~1,80 m (anche con zeppe/tacchi). Max 8 Space Marine totali e max 2 per ruolo. Una sola specializzazione. Traditori braccati a morte."}, {"cat": "Guardia del Corvo - Armatura", "title": "Canoni Armatura Potenziata (Power Armor)", "tags": "75% spallacci elmo occhio bonus fuoco", "text": "Colori del Capitolo obbligatori. Copertura >= 75% per ogni locazione (esclusi inguine e giunture). Spallacci obbligatori fedeli agli Astartes. Check pre-live dai Master. Elmo non obbligatorio per il check, ma per avere il +1 ai danni da fuoco di 'Uso Avanzato Power Armor I' serve un elmo parziale che copra almeno un occhio."}, {"cat": "Guardia del Corvo - Ritualistica", "title": "Litanie di Battaglia degli Space Marines", "tags": "cappellano epistolante 2 minuti un terzo bersagli", "text": "Durata minima 2 minuti. Officiante con 'Epistolante' + Ausiliari con 'Ed essi non conosceranno la paura'. Bersagli = 1/3 (arrotondato per difetto) degli ausiliari partecipanti (es. 8 ausiliari = 2 bersagli; 4 = 1). Dopo ogni rituale l'Epistolante subisce FATICA!. Litanie: Fratellanza (+1 mischia), Onore (4 PP -> 1 slot Sigillo Purezza), Resilienza (+1 PA), Sangue (+1 PF), Determinazione (immune Confusione), Dovere (+1 Rid. Danno), Ira (danno Fuoco in mischia), Odio (recupera 1 CD), Purezza (danno Sacro in mischia)."}, {"cat": "Guardia del Corvo - Gradi", "title": "Abilità Base e Grado: Scout", "tags": "requiem tutt'uno con le ombre fisico potenziato 1", "text": "Base: Ambidestria, Armi Corte (Danno 1), Armi 1 Mano (max 110cm, Danno 1), Armi Fuoco Semplici (Fucile Danno 2, Pistola Danno 1). Scout: Fisico Potenziato I (+1 PF ovunque, 6 min emorragia, 0 PX), Armatura Esploratore (2 PA, 50% cop., 1 PX), Requiem (Danno 3! cadenza veloce, 1 PX), Tutt'uno con le ombre (1 CD non visto -> OCCULTAMENTO!, 1 PX), Fucile Precisione (Danno 3 A TERRA!, lenta, 3 PX), Scudo Anti-Sommossa (60x90, immune <3, 2 PX), Tattica e Strategia I & II (+1 CD ciascuna)."}, {"cat": "Guardia del Corvo - Gradi", "title": "Grado: Confratello (Power Armor & Specializzazioni)", "tags": "armatura potenziata 4 pa repulsione ed essi non conosceranno la paura", "text": "Ed essi non conosceranno la paura (Immune TERRORE!, 0 PX). Armatura Potenziata (4 PA, A TERRA! diventa REPULSIONE!, +1 danno mischia, porta 2 Armi Pesanti o 1 Pesante + 1 Assedio, 3 PX). Feel No Pain (1 CD -> ignora danno pari a PF max torace, 2 PX). Fisico Potenziato II (+1 PF, 7 min emorragia, 2 PX). Guerriero Instancabile (Immune FATICA!, 2 PX). Uso Avanzato Power Armor I (+1 danno armi fuoco, 2 PX), II (-1 danno subito min 1, 3 PX), Molto Avanzato (1 CD -> trasforma danno in REPULSIONE!, 3 PX)."}, {"cat": "Guardia del Corvo - Specializzazioni", "title": "Specializzazioni Confratello", "tags": "apotecario techmarine bibliotecario cappellano tattico devastatore breacher", "text": "Discepolo Apotecario (1 CD -> GUARIGIONE! a tocco, immune VELENO!/malattie, tempi cura dimezzati; Narthecium 1 PX: stabilizza 2 PG con 1 carica e estrae ghiandole). Discepolo Techmarine (+1 PA ovunque, immune ARMA DANNEGGIATA!; Servoteschio 1 PX). Codicer (usa psionica in Power Armor, +2 PP). Epistolante (Crozius Arcanum con A TERRA!, solo pistole, 6 PP, Litanie). Force Commander (1 CD -> GUARIGIONE! su Marine a tocco; Duello 1 PX). Marine Tattico (+1 rid. danno PA; Avanzata Tattica: spallacci immuni a tutto tranne Mortal/Disintegrazione). Devastatore (Requiem Pesante: Danno 3! A TERRA!). Breacher (scudo immune <=4)."}, {"cat": "Guardia del Corvo - Gradi", "title": "Grado: Confratello Veterano & Veterano di Compagnia", "tags": "corvus corax teletrasporto techmarine campione bibliotecario", "text": "Veterano: Fisico Potenziato III (+1 PF, 8 min emorragia), Duro a morire (cosciente in coma se testa >=1 PF), Rigenerazione Avanzata (1 CD -> RIMUOVI DILANIANTE!), Techmarine (+2 PA ovunque, immune Armatura Maledetta, no rituali attivazione, crea ogni oggetto con STC), Campione (A ZERO! colpisce prima PA), Focus Tattico (Fucile Requiem immune a Arma Distrutta/Danneggiata/Maledetta), Forza Inarrestabile (somma PA a Feel No Pain), Reclusiarca (+3 PP, +1 danno Crozius). Veterano Compagnia: Degno figlio di Corvus Corax (1 CD -> NON IN GIOCO! 10 sec, sposta max 10m urlando TELETRASPORTO!, 4 PX), Disciplina Marziale (1/combattimento gratis abilità da 1 CD, 4 PX), Bibliotecario (-1 costo PP min 1), Cappellano (RIFLESSO! a Terrore, +1 danno demoni)."}, {"cat": "Servitori - Regole", "title": "Ruolo e Limiti dei Servitori (Shadowblade / 7a Compagnia)", "tags": "umani simbolo capitolare limite psionici predicatori admech", "text": "Umani e Donne al seguito della 7a Compagnia o ciurma della Shadowblade. Inizio: 2 PF (alocazionali) e 10 PX. Diritto e dovere di portare il simbolo capitolare. Vietato giocare Xeno. Limiti massimi nel gruppo Servitori: max 3 Psionici, max 3 Predicatori Imperiali, max 4 AdMech."}, {"cat": "Servitori - Abilità", "title": "Servitori: Armi, Armature e Fisico", "tags": "flak pesante coriacea folgore plasma fusione", "text": "Armi: Fucile a Pompa (Danno 2! A TERRA!, lenta), Armi di Potenza (+DIRETTO!), Armi al Plasma (+DIRETTO!, lenta), Armi Folgore (Danno 3!, cadenza veloce, colpi standard), Armi a Fusione (FUOCO A ZERO! CONO 2!, 18 dardi/colpo). Armature: Raffazzonata (1 PA, 1 PX), Flak (2 PA, 2 PX), Pesante (3 PA, 75% cop., 4 PX), Coriacea (+1 rid. danno, 4 PX), Difesa Impenetrabile (Immune DIRETTO!, 6 PX). Fisico: Addestramento Fisico I (+1 PF, 2 PX) e II (+1 PF, 3 PX), Macchina da Guerra (Immune FATICA!, 4 PX)."}, {"cat": "Servitori - Abilità", "title": "Servitori: Mediche, Tattiche e Sociali", "tags": "primo soccorso chirurgia occultamento furiere informatore", "text": "Mediche: Primo Soccorso & Stabilizzare (8 cariche, 1 min stab, 3 min Cura 1, 1 PX), Chirurgia (Rianimazione 30s + operazione 1 carica/2min, 1 PX), Cura Intensiva (4 min -> Guarigione 1, 2 PX), Esperienza sul Campo I (40s/2m/3m) & II (30s/1m/2m). Tattiche: Disciplina I-IV (+1 CD ciascuna), Istinto del Procione (trova risorse su mappa), Occultamento (3 PX) -> Ombra (gratis senza CD, 3 PX), Schivata (1 CD -> IMMUNE! SCHIVATA!). Sociali: Furiere (Mastro Contabile + Rimanenze Magazzino), Riciclare l'impossibile (18->10->5 bossoli = 1 colpo standard), Informatore I-V, Torchiare (1 CD + 1 min -> SINCERITÀ!)."}, {"cat": "Servitori - Fede & Psionica", "title": "Servitori: Fede (Predicatori) e Poteri Psionici", "tags": "immaterium atti di fede rosarius sanare", "text": "Fede: Predicatore (3 PX, vietato a Psionici e Seguaci Omnissia; subisce Fatica post-rito), Coro di Predicatori (aumenta bersagli rito fino a 1:1 con 4 predicatori), Rosarius Minore (1 CD -> -1 danno), Atti di Fede (Ausilio Divino, Passione, Luce Imperatore, Mano Imperatore, Spirito Martire). Psionica (portata 10m, chiamata IMMATERIUM!): Incanalare Warp (WARP 2!), Onda d'Urto (A TERRA!), Sanare (CURA 2! tocco), Sanatore (GUARIGIONE! tocco), Costrizione (PARALISI!), Maledizione Dio Macchina (ARMA MALEDETTA! 10m), Warp Concentrato (3 PP -> A ZERO!)."}, {"cat": "AdMech - Regole", "title": "Adeptus Mechanicus: Casta Explorators e Benedizioni", "tags": "stc preghiere arma perfetta mente schermata scudo proattivo", "text": "Solo Umani (vietato a Psionici e Predicatori). Inizio: 2 PF, 10 PX, Casta Explorators. Max 1 Multitasking (Bios, Logi, Machinomante). Benedizioni Omnissia (30 sec preghiera + 1 CD): Arma Perfetta (immune Arma Maledetta/Distrutta 1h), Mente Schermata (immune Confusione), Scudo Proattivo (+3 PA per lo scontro)."}, {"cat": "AdMech - Abilità", "title": "AdMech: Riparazione, Riciclo Bossoli e Specializzazioni", "tags": "lo spreco offende l'omnissia full metal priest mechadendriti", "text": "Riparazione (8 cariche, RIPARAZIONE X dove X = minuti, 1 PX). Competenze Tecniche I (2 pt/min), II (3 pt/min), III (rimuove numero), IV (rimuove numero anche su Elettronica). Lo Spreco Offende l'Omnissia (3 min + 1 carica, 18 bossoli -> 5 standard -> 10 standard o 5 Plasma/Requiem -> 5 Sniper -> 36 bossoli = 1 Missile/Fusione). Full Metal Priest (trasforma PF in PA, 3 PX). Multitasking: Bios (Cura/Guarigione rapida, immune Veleno), Logi (previsioni Master dal Cogitator, ignora Carte Rosse), Machinomante (1 CD -> Stabilizzazione/Ripristino su sé anche incosciente, riti 45s)."}];
+const DEFAULT_CORVI = [{"id": "gc1", "player": "Sott", "name": "Sovelkis Avenor", "type": "Marine", "role": "Apotecario", "status": "OPERATIVO", "notes": ""}, {"id": "gc2", "player": "Diego", "name": "Severian Crowl", "type": "Marine", "role": "Commander Sniper/Incursore", "status": "OPERATIVO", "notes": "Jim Hawkins gli ha ceduto il posto in plancia di comando."}, {"id": "gc3", "player": "Iaco", "name": "Raiden Novikar", "type": "Marine", "role": "Commander Baluardo/Campione", "status": "OPERATIVO", "notes": ""}, {"id": "gc4", "player": "Stefano", "name": "Vorkyl Korvaedyn", "type": "Marine", "role": "Bibliotecario", "status": "OPERATIVO", "notes": ""}, {"id": "gc5", "player": "Ven", "name": "Balthazar Augur", "type": "Marine", "role": "Cappellano", "status": "OPERATIVO", "notes": ""}, {"id": "gc6", "player": "Alan", "name": "Kaelen Solarix", "type": "Marine", "role": "Techmarine", "status": "OPERATIVO", "notes": "Avvenuto scontro verbale/attrito con l'orco Grok sulla spartizione recuperi."}, {"id": "gc7", "player": "Skana", "name": "Haxen", "type": "Marine", "role": "Techmarine", "status": "OPERATIVO", "notes": ""}, {"id": "gc8", "player": "Adele", "name": "Sydney Van Wijndruiven", "type": "Umano", "role": "Psionica/Alchimista, Archivista del Librarius", "status": "OPERATIVO", "notes": ""}, {"id": "gc9", "player": "Marco", "name": "Meccanico Organico", "type": "Umano", "role": "Bios (AdMech)", "status": "OPERATIVO", "notes": ""}, {"id": "gc10", "player": "Beppe", "name": "Sextus Ethan Morrian", "type": "Umano", "role": "Castellano - Siniscalco, Economo", "status": "OPERATIVO", "notes": ""}, {"id": "gc11", "player": "Giorgio", "name": "Jarek", "type": "Umano", "role": "Esploratore (Supporto logistico e recupero risorse)", "status": "OPERATIVO", "notes": ""}, {"id": "gc12", "player": "Paolo", "name": "Aelius Noktivar", "type": "Umano", "role": "Castellano - Stratega e supporto tattico", "status": "OPERATIVO", "notes": ""}, {"id": "gc13", "player": "Manuel", "name": "Roderico Usserius 'Erre'", "type": "Umano", "role": "Guardia del corpo", "status": "OPERATIVO", "notes": ""}, {"id": "gc14", "player": "La PAM", "name": "Lyris Tyrian-Krail", "type": "Umano", "role": "Psyker, Scribellum psionico e supporto psico-emotivo", "status": "OPERATIVO", "notes": ""}, {"id": "gc15", "player": "Giulia", "name": "Kara", "type": "Umano", "role": "Spia, recupero risorse/info, ciarlatana", "status": "OPERATIVO", "notes": "Contatto attivo con Bolkar (introdotto da Jack Krain) e collaborazione con Jack."}];
+const DEFAULT_VORTENT = [{"id": "cv1", "name": "Barnaba Atticus Arth", "race": "Umano", "role": "Capitano", "status": "COMPROMESSO", "info": "Risvegliato da malfunzionamento cella criostasi (sabotaggio casuale o volontario?). Fisico invecchiato improvvisamente, evidenti problemi di salute. Furbo, arrogante, scatti d'ira."}, {"id": "cv2", "name": "Temperance", "race": "Umano", "role": "Pupillo I", "status": "VIVO", "info": "Molto empatica e sensibile, incline al trasporto emotivo. Ben vista e ben voluta dalla ciurma. Probabilmente la persona più indicata per controllare e sedare gli animi della ciurma."}, {"id": "cv3", "name": "Jim Hawkins", "race": "Umano", "role": "Pupillo II", "status": "VIVO", "info": "Stampo militare, gestione e controllo forza armata. Ha guidato il plotone di esecuzione contro Corvus Drakus. Ha ceduto il posto in plancia di comando a Severian."}, {"id": "cv4", "name": "Bolkar", "race": "Umano", "role": "Pupillo III", "status": "VIVO", "info": "Il più pragmatico dei 3 pupilli, gestisce parte economica/commerciale. Contatto con Kara stabilito (via Furiere Jack, invito partita a carte privata). Legami con Vera Cast e Valerius Vos. Visibile di giorno, evita vita goliardica."}, {"id": "cv5", "name": "Jack Krain", "race": "Umano", "role": "Furiere (Armamenti)", "status": "VIVO", "info": "Specializzato negli armamenti. Non è un gran sostenitore di Barnabas. Collabora volentieri con Kara (info senza compensi) e con il Gruppo dei Corvi."}, {"id": "cv6", "name": "Argo", "race": "Umano", "role": "Mozzo", "status": "VIVO", "info": "Mozzo al seguito di Jack. Molto giovane e inesperto, ma abile nel furto."}, {"id": "cv7", "name": "Maddadakka", "race": "Orco", "role": "Mozzo / Squig ad honorem", "status": "VIVO", "info": "Nominato Squig ad honorem dagli orchi. Molto rumoroso. Ha fatto di tutto per rilevare la locanda. Sembra il più irascibile o sensibile."}, {"id": "cv8", "name": "Zed", "race": "Orco", "role": "Medico", "status": "VIVO", "info": "Il più razionale degli orchi di Barnabas. Vuole collaborare attivamente con gli Astartes e fare spedizioni miste."}, {"id": "cv9", "name": "Grok", "race": "Orco", "role": "Meccanico", "status": "VIVO", "info": "Diffida delle spedizioni di soli Corvi (teme spartizioni inique o furti ai danni di Barnabas). Devoto al detentore del contratto (se cambia proprietario, cambia lealtà). Scontro con Kaelen. Sembra il più giovane/sprovveduto/lento nei ragionamenti."}, {"id": "cv10", "name": "Heinz", "race": "Umano", "role": "Prete", "status": "VIVO", "info": "Serio e controllato, prende molto sul serio il suo ruolo. Per interagirci senza confidenza pregressa è meglio farsi introdurre da qualcuno."}, {"id": "cv11", "name": "Milo", "race": "Umano?", "role": "Psionico / Medico / Alchimista", "status": "DECEDUTO", "info": "MORTE SOSPETTA. Sapeva troppo? Legato al pugnale ritrovato nel pentacolo? Da approfondire."}, {"id": "cv12", "name": "Gustav", "race": "Sconosciuta", "role": "Prete / Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv13", "name": "Pete", "race": "Sconosciuta", "role": "Psionico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv14", "name": "Tina", "race": "Sconosciuta", "role": "Meccanico / Alchimista", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv15", "name": "Nox", "race": "Sconosciuta", "role": "Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv16", "name": "Archimanus", "race": "Sconosciuta", "role": "Tecnoprete", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv17", "name": "Rupert Swanson", "race": "Sconosciuta", "role": "Furiere", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv18", "name": "Mik", "race": "Sconosciuta", "role": "Alchimista", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv19", "name": "Ervan", "race": "Sconosciuta", "role": "Alchimista / Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv20", "name": "Wolf", "race": "Sconosciuta", "role": "Geniere Guastatore / Esp. Esplosivi", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv21", "name": "Vera Cast", "race": "Umana", "role": "Combattente", "status": "SCONOSCIUTO", "info": "Legata a Bolkar."}, {"id": "cv22", "name": "Gab", "race": "Ratling", "role": "Fuciliere", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv23", "name": "Rospus", "race": "Sconosciuta", "role": "Diacono / Medico / Alchimista", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv24", "name": "Anita", "race": "Sconosciuta", "role": "Combattente / Granatiere", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv25", "name": "Eron", "race": "Sconosciuta", "role": "Esploratore", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv26", "name": "Valerius (Vos)", "race": "Sconosciuta", "role": "Recupero oggetti", "status": "SCONOSCIUTO", "info": "Legato a Bolkar."}, {"id": "cv27", "name": "Gumbiorn", "race": "Sconosciuta", "role": "Fante pesante", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv28", "name": "Keplero Lambda", "race": "Sconosciuta", "role": "Tecnoprete / Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv29", "name": "Luther", "race": "Sconosciuta", "role": "Prete", "status": "SCONOSCIUTO", "info": "Indossa maschera da diavolo."}, {"id": "cv30", "name": "Mirmidon 09", "race": "Sconosciuta", "role": "Tecnoprete", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv31", "name": "Raven", "race": "Sconosciuta", "role": "Psionica / Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}, {"id": "cv32", "name": "Victoria", "race": "Sconosciuta", "role": "Medico", "status": "SCONOSCIUTO", "info": "Dati operativi incompleti."}];
+
+function safeGet(key) {
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeSet(key, val) {
+  try { window.safeSet(key, val); } catch (e) {}
+}
+function safeRemove(key) {
+  try { window.safeRemove(key); } catch (e) {}
+}
+
+let corviData = JSON.parse(safeGet('rg_corvi_v1') || 'null') || DEFAULT_CORVI;
+let vortentData = JSON.parse(safeGet('rg_vortent_v1') || 'null') || DEFAULT_VORTENT;
+let notesData = JSON.parse(safeGet('rg_notes_v1') || 'null') || [
+  {
+    id: 'n1',
+    date: '0.430.026.M43',
+    title: 'PROTOCOLLO ATTIVAZIONE MATTUTINA',
+    body: 'Ricordare rituale al Dio-Macchina ogni mattina per attivare Requiem, Power Armor e Sigilli di Purezza.'
+  }
+];
+
+let activeRuleCat = 'TUTTE';
+let activeCorviFilter = 'TUTTI';
+let activeVortentFilter = 'TUTTI';
+
+function saveState() {
+  safeSet('rg_corvi_v1', JSON.stringify(corviData));
+  safeSet('rg_vortent_v1', JSON.stringify(vortentData));
+  safeSet('rg_notes_v1', JSON.stringify(notesData));
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + tabId).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleBox(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function getImperialTimestamp() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const mon = String(now.getMonth() + 1).padStart(2, '0');
+  return `${day}/${mon} ${h}:${m} // M43`;
+}
+
+// --- REGOLE ---
+function setRuleCat(cat, el) {
+  activeRuleCat = cat;
+  document.querySelectorAll('#rule-cats .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRules();
+}
+
+function renderRules() {
+  const q = document.getElementById('rule-search').value.trim().toLowerCase();
+  const container = document.getElementById('rules-list');
+  const filtered = DEFAULT_RULES.filter(r => {
+    const matchCat = activeRuleCat === 'TUTTE' || r.cat.toLowerCase().includes(activeRuleCat.toLowerCase());
+    const matchQ = !q || r.title.toLowerCase().includes(q) || r.text.toLowerCase().includes(q) || r.tags.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById('rules-count').textContent = `${filtered.length} VOCI`;
+
+  container.innerHTML = filtered.map(r => `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${r.title}</div>
+        <div class="card-cat">${r.cat}</div>
+      </div>
+      <div class="card-body">${r.text}</div>
+    </div>
+  `).join('') || '<div class="card">Nessuna regola trovata nei databank per questa ricerca.</div>';
+}
+
+// --- EFFETTIVI GUARDIA DEL CORVO ---
+function setCorviFilter(f, el) {
+  activeCorviFilter = f;
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderCorvi();
+}
+
+function cycleCorvoStatus(id) {
+  const order = ['OPERATIVO', 'FERITO', 'KIA'];
+  const item = corviData.find(c => c.id === id);
+  if (!item) return;
+  const idx = order.indexOf(item.status);
+  item.status = order[(idx + 1) % order.length];
+  saveState();
+  renderCorvi();
+}
+
+function editCorvoNote(id) {
+  const item = corviData.find(c => c.id === id);
+  if (!item) return;
+  const updated = prompt(`Note tattiche per ${item.name}:`, item.notes || '');
+  if (updated !== null) {
+    item.notes = updated;
+    saveState();
+    renderCorvi();
+  }
+}
+
+function addCorvo() {
+  const name = document.getElementById('nc-name').value.trim();
+  if (!name) return alert('Inserisci almeno il nome.');
+  corviData.push({
+    id: 'gc_' + Date.now(),
+    name: name,
+    player: document.getElementById('nc-player').value.trim() || 'N/D',
+    type: document.getElementById('nc-type').value,
+    role: document.getElementById('nc-role').value.trim() || 'Operativo',
+    status: 'OPERATIVO',
+    notes: document.getElementById('nc-notes').value.trim()
+  });
+  document.getElementById('nc-name').value = '';
+  document.getElementById('nc-player').value = '';
+  document.getElementById('nc-role').value = '';
+  document.getElementById('nc-notes').value = '';
+  toggleBox('add-corvo-box');
+  saveState();
+  renderCorvi();
+}
+
+function renderCorvi() {
+  const q = document.getElementById('corvi-search').value.trim().toLowerCase();
+  const container = document.getElementById('corvi-list');
+  const filtered = corviData.filter(c => {
+    const matchF = activeCorviFilter === 'TUTTI' ||
+      (activeCorviFilter === 'FERITO' && (c.status === 'FERITO' || c.status === 'KIA')) ||
+      c.type === activeCorviFilter;
+    const matchQ = !q || c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q) || c.player.toLowerCase().includes(q) || (c.notes && c.notes.toLowerCase().includes(q));
+    return matchF && matchQ;
+  });
+
+  container.innerHTML = filtered.map(c => `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${c.name} <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">(${c.player})</span></div>
+          <div style="font-size:11px;color:var(--text-phosphor);">${c.type.toUpperCase()} // ${c.role}</div>
+        </div>
+        <span class="badge st-${c.status}" onclick="cycleCorvoStatus('${c.id}')">${c.status}</span>
+      </div>
+      ${c.notes ? `<div class="card-body" style="margin-top:4px;font-size:12px;">> ${c.notes}</div>` : ''}
+      <div style="margin-top:6px;text-align:right;">
+        <button class="btn btn-sm" onclick="editCorvoNote('${c.id}')">MODIFICA NOTA</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- CIURMA VORTENT ---
+function setVortentFilter(f, el) {
+  activeVortentFilter = f;
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderVortent();
+}
+
+function cycleVortentStatus(id) {
+  const order = ['VIVO', 'COMPROMESSO', 'DECEDUTO', 'SCONOSCIUTO'];
+  const item = vortentData.find(v => v.id === id);
+  if (!item) return;
+  const idx = order.indexOf(item.status);
+  item.status = order[(idx + 1) % order.length];
+  saveState();
+  renderVortent();
+}
+
+function editVortentInfo(id) {
+  const item = vortentData.find(v => v.id === id);
+  if (!item) return;
+  const updated = prompt(`Aggiorna intelligence su ${item.name}:`, item.info || '');
+  if (updated !== null) {
+    item.info = updated;
+    saveState();
+    renderVortent();
+  }
+}
+
+function addVortent() {
+  const name = document.getElementById('nv-name').value.trim();
+  if (!name) return alert('Inserisci il nome del soggetto.');
+  vortentData.unshift({
+    id: 'cv_' + Date.now(),
+    name: name,
+    race: document.getElementById('nv-race').value.trim() || 'Sconosciuta',
+    role: document.getElementById('nv-role').value.trim() || 'Membro Ciurma',
+    status: document.getElementById('nv-status').value,
+    info: document.getElementById('nv-info').value.trim()
+  });
+  document.getElementById('nv-name').value = '';
+  document.getElementById('nv-race').value = '';
+  document.getElementById('nv-role').value = '';
+  document.getElementById('nv-info').value = '';
+  toggleBox('add-vortent-box');
+  saveState();
+  renderVortent();
+}
+
+function renderVortent() {
+  const q = document.getElementById('vortent-search').value.trim().toLowerCase();
+  const container = document.getElementById('vortent-list');
+  const filtered = vortentData.filter(v => {
+    const matchF = activeVortentFilter === 'TUTTI' ||
+      (activeVortentFilter === 'CON_INFO' && v.info && !v.info.includes('incompleti')) ||
+      (activeVortentFilter === 'DECEDUTO' && (v.status === 'DECEDUTO' || v.status === 'COMPROMESSO')) ||
+      v.status === activeVortentFilter;
+    const matchQ = !q || v.name.toLowerCase().includes(q) || v.role.toLowerCase().includes(q) || v.race.toLowerCase().includes(q) || (v.info && v.info.toLowerCase().includes(q));
+    return matchF && matchQ;
+  });
+
+  container.innerHTML = filtered.map(v => `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${v.name} <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">[${v.race}]</span></div>
+          <div style="font-size:11px;color:var(--accent-warn);">${v.role.toUpperCase()}</div>
+        </div>
+        <span class="badge st-${v.status}" onclick="cycleVortentStatus('${v.id}')">${v.status}</span>
+      </div>
+      <div class="card-body" style="font-size:12px;">${v.info || 'Nessuna nota.'}</div>
+      <div style="margin-top:6px;text-align:right;">
+        <button class="btn btn-sm" onclick="editVortentInfo('${v.id}')">AGGIORNA INTEL</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- LOG / NOTE ---
+function addNote() {
+  const title = document.getElementById('note-title').value.trim() || 'RAPPORTO SUL CAMPO';
+  const body = document.getElementById('note-body').value.trim();
+  if (!body) return;
+  notesData.unshift({
+    id: 'n_' + Date.now(),
+    date: getImperialTimestamp(),
+    title: title.toUpperCase(),
+    body: body
+  });
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-body').value = '';
+  saveState();
+  renderNotes();
+}
+
+function deleteNote(id) {
+  notesData = notesData.filter(n => n.id !== id);
+  saveState();
+  renderNotes();
+}
+
+function renderNotes() {
+  const container = document.getElementById('notes-list');
+  container.innerHTML = notesData.map(n => `
+    <div class="note-item">
+      <div class="note-meta">
+        <span>${n.date}</span>
+        <span style="color:var(--accent-danger);cursor:pointer;" onclick="deleteNote('${n.id}')">[ELIMINA]</span>
+      </div>
+      <div class="card-title" style="margin-bottom:4px;">${n.title}</div>
+      <div class="card-body">${n.body}</div>
+    </div>
+  `).join('') || '<div class="card">Nessun log registrato in memoria.</div>';
+}
+
+function exportAll() {
+  let txt = "=== BACKUP COGNITORE GUARDIA DEL CORVO (VII COMPAGNIA) ===\n\n";
+  txt += "--- LOG PERSONALI ---\n";
+  notesData.forEach(n => { txt += `[${n.date}] ${n.title}\n${n.body}\n\n`; });
+  txt += "--- STATO EFFETTIVI CORVI ---\n";
+  corviData.forEach(c => { txt += `- ${c.name} (${c.role}): ${c.status} ${c.notes ? '| ' + c.notes : ''}\n`; });
+  txt += "\n--- DOSSIER CIURMA VORTENT ---\n";
+  vortentData.forEach(v => { txt += `- ${v.name} [${v.race} - ${v.role}] (${v.status}): ${v.info}\n`; });
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => alert('Backup completo copiato negli appunti!'));
+  } else {
+    prompt('Copia manualmente il backup:', txt);
+  }
+}
+
+function purgeData() {
+  if (confirm('ATTENZIONE: Vuoi cancellare tutte le note e ripristinare i dati originali?')) {
+    safeRemove('rg_corvi_v1');
+    safeRemove('rg_vortent_v1');
+    safeRemove('rg_notes_v1');
+    location.reload();
+  }
+}
+
+// Inizializzazione
+renderRules();
+renderCorvi();
+renderVortent();
+renderNotes();
+</script>
+</body>
+</html>
