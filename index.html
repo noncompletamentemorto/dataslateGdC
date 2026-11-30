@@ -28,7 +28,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     margin: 0;
     padding: 0;
     background-color: var(--bg-main);
@@ -361,6 +368,23 @@
     color: #39ff14;
     padding: 0 2px;
   }
+
+  @media (orientation: landscape) {
+    body {
+      font-size: 13px;
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+    header {
+      padding: 6px 14px;
+    }
+    .card-body {
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .nav-btn {
+      padding: 6px 4px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -523,10 +547,10 @@ function safeGet(key) {
   try { return window.localStorage.getItem(key); } catch (e) { return null; }
 }
 function safeSet(key, val) {
-  try { window.safeSet(key, val); } catch (e) {}
+  try { window.localStorage.setItem(key, val); } catch (e) {}
 }
 function safeRemove(key) {
-  try { window.safeRemove(key); } catch (e) {}
+  try { window.localStorage.removeItem(key); } catch (e) {}
 }
 
 let corviData = JSON.parse(safeGet('rg_corvi_v1') || 'null') || DEFAULT_CORVI;
